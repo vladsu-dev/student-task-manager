@@ -1,0 +1,676 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#F6F6F3">
+  <title>Student Task Manager — учебные задачи</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+      color: #142B4C;
+      background: #F6F6F3;
+      font-synthesis: none;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; line-height: 1.45; }
+    a { color: #2d55af; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .container { width: min(1180px, calc(100% - 40px)); margin: 0 auto; }
+    .topbar { background: #142B4C; color: white; }
+    .topbar-inner { display: flex; align-items: center; justify-content: space-between; min-height: 62px; gap: 20px; }
+    .brand { display: flex; align-items: center; gap: 11px; font-size: 17px; font-weight: 750; letter-spacing: -.02em; }
+    .brand-mark { width: 33px; height: 33px; border-radius: 10px; display: grid; place-items: center; background: #D7E5FF; color: #142B4C; font-weight: 800; }
+    .top-link { color: white; font-size: 13px; font-weight: 650; }
+    .intro { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; margin: 28px 0 18px; }
+    h1, h2 { font-family: Georgia, "Times New Roman", serif; }
+    h1 { margin: 0; font-size: clamp(32px, 4vw, 44px); line-height: 1.15; letter-spacing: -.03em; }
+    .intro time { color: #475973; font-size: 16px; }
+    .stats { display: flex; gap: 4px; border-bottom: 1px solid #CCD3DB; margin-bottom: 24px; }
+    .stats .stat { display: flex; align-items: center; gap: 10px; padding: 12px 18px; background: transparent; color: #40536D; border-radius: 0; border: 0; border-bottom: 3px solid transparent; font-size: 15px; }
+    .stats .stat:hover { background: #E8EDF4; }
+    .stats .stat[aria-pressed="true"] { border-color: #224EB2; color: #17439C; background: #E5EDFF; }
+    .stat strong { order: 1; font-variant-numeric: tabular-nums; font-size: 18px; }
+    #stat-overdue { color: #A12C3E; }
+    #stat-done { color: #176745; }
+    .main-grid { display: grid; grid-template-columns: minmax(0, 1fr) 370px; gap: 26px; align-items: start; padding-bottom: 32px; }
+    .panel { background: #fff; border: 1px solid #e5eaf2; border-radius: 15px; padding: 22px; box-shadow: 0 2px 8px rgb(34 50 81 / 2%); }
+    .panel h2 { font-size: 25px; margin: 0 0 5px; letter-spacing: -.02em; }
+    .subtle { color: #516580; font-size: 13px; margin: 0 0 19px; }
+    label { font-size: 13px; font-weight: 650; color: #3b475c; display: block; margin-bottom: 7px; }
+    .field { margin-bottom: 15px; }
+    input, select, textarea, button { font: inherit; }
+    input, select, textarea { width: 100%; background: #fff; border: 1px solid #d5dce8; border-radius: 9px; color: #243047; padding: 10px 12px; min-height: 41px; outline: none; transition: border-color .13s, box-shadow .13s; }
+    textarea { min-height: 84px; resize: vertical; }
+    input:focus, select:focus, textarea:focus { border-color: #3a69ca; box-shadow: 0 0 0 3px rgb(53 95 196 / 12%); }
+    .two-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    button { border: 1px solid transparent; border-radius: 9px; padding: 10px 14px; cursor: pointer; font-size: 13px; font-weight: 700; min-height: 40px; }
+    button:disabled { cursor: wait; opacity: .65; }
+    .primary { background: #224EB2; color: #fff; }
+    .primary:hover:not(:disabled) { background: #294ea7; }
+    .secondary { background: #f4f6fa; border-color: #dfe5ef; color: #34435e; }
+    .secondary:hover:not(:disabled) { background: #ebeff6; }
+    .danger { background: #fff; border-color: #ebd3d3; color: #ac4040; }
+    .danger:hover:not(:disabled) { background: #fff5f5; }
+    .form-actions { display: flex; flex-wrap: wrap; gap: 9px; padding-top: 3px; }
+    .list-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 16px; }
+    .list-head h2 { margin: 0; }
+    .count { color: #69758a; font-size: 12px; font-weight: 600; }
+    .filters { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+    .filters .field { margin-bottom: 0; }
+    .filters-bottom { display: flex; gap: 10px; flex-wrap: wrap; align-items: end; margin-top: 13px; }
+    .filters-bottom .field { flex: 1; min-width: 160px; margin: 0; }
+    details { margin-top: 13px; border-top: 1px solid #edf0f5; padding-top: 11px; }
+    summary { color: #3c5ca4; font-size: 13px; cursor: pointer; font-weight: 650; width: max-content; }
+    details .two-cols { margin-top: 13px; }
+    .filter-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+    #message { min-height: 19px; margin: 13px 0 7px; color: #3760b0; font-size: 13px; }
+    #message.error { color: #b14444; }
+    .field, .task-card, .panel, input, select { min-width: 0; }
+    .task-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 11px; margin-top: 15px; }
+    .task-card { border: 1px solid #e3e8ef; border-radius: 11px; padding: 16px 17px; background: #fff; }
+    .task-head { display: flex; align-items: start; justify-content: space-between; gap: 16px; }
+    .task-card h3 { margin: 0; font-size: 18px; line-height: 1.35; overflow-wrap: anywhere; }
+    .task-card p { font-size: 14px; color: #52657C; margin: 7px 0 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .task-tags { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
+    .tag { display: inline-block; padding: 4px 8px; border-radius: 6px; background: #f0f3f8; color: #5a687f; font-size: 12px; font-weight: 600; overflow-wrap: anywhere; max-width: 100%; }
+    .tag.progress { background: #eaf0ff; color: #315bb1; }
+    .tag.done { background: #e8f6ef; color: #26734b; }
+    .tag.high { background: #fff0ea; color: #af5932; }
+    .tag.overdue { background: #ffefef; color: #a33434; }
+    .checkline { display: flex; align-items: center; gap: 9px; font-weight: 600; margin: 0; }
+    .checkline input { width: 17px; height: 17px; min-height: auto; margin: 0; }
+    .task-meta { color: #586780; font-size: 12px; margin-top: 10px; font-variant-numeric: tabular-nums; }
+    .task-actions { max-width: 100%; display: flex; gap: 7px; flex-shrink: 0; flex-wrap: wrap; }
+    .task-actions button { padding: 7px 10px; min-height: 36px; font-size: 12px; }
+    .empty { text-align: center; border: 1px dashed #d7dfeb; border-radius: 12px; padding: 44px 16px; color: #607089; }
+    .empty strong { display: block; font-size: 16px; color: #3e4d65; margin-bottom: 6px; }
+    .empty p { margin: 0; font-size: 13px; }
+    .backup-panel { margin-bottom: 30px; }
+    .backup-actions { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; }
+    .backup-actions .field { flex: 1 1 260px; margin: 0; }
+    .backup-note { color: #647188; font-size: 13px; margin: 12px 0 0; }
+    #backup-message { min-height: 18px; font-size: 13px; margin: 10px 0 0; color: #3760b0; }
+    #backup-message.error { color: #b14444; }
+    .footer { text-align: center; padding: 0 0 22px; font-size: 12px; color: #586780; }
+    .workspace { min-width: 0; }
+    .workspace h2 { margin: 0; font-size: 25px; }
+    .editor { grid-column: 2; grid-row: 1; border-top: 4px solid #224EB2; }
+    .editor summary { font: bold 25px Georgia, serif; color: inherit; margin-bottom: 10px; }
+    .editor summary::marker { font-size: 15px; }
+    .editor, .search { margin-top: 0; padding-top: 18px; }
+    .search { padding: 0; border: 0; }
+    .search > summary { font-size: 15px; padding: 7px 0; }
+    #search-form { padding: 16px; background: white; border: 1px solid #DDE3EA; border-radius: 10px; }
+    #save-button { flex: 1; }
+    #message:empty { display: none; }
+    .task-card { border-left: 4px solid #ADBACC; }
+    .task-card[data-state="in_progress"] { border-left-color: #224EB2; }
+    .task-card[data-state="completed"] { border-left-color: #268064; }
+    .task-card[data-state="overdue"] { border-left-color: #B43944; }
+    .stat, .task-card, button { transition: background-color .18s, border-color .18s; }
+    :focus-visible { outline: 3px solid #4374C9; outline-offset: 3px; }
+    @media (prefers-reduced-motion: reduce) { * { transition: none; } }
+    @media (max-width: 1120px) {
+      .filters { grid-template-columns: 1fr 1fr; }
+      .task-head { flex-wrap: wrap; }
+    }
+    @media (max-width: 910px) {
+      .main-grid { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+      .editor { grid-column: 1; }
+      .editor:not([open]) { padding: 14px 18px; }
+      .editor:not([open]) summary { font-size: 20px; margin: 0; }
+      input, select, textarea { font-size: 16px; }
+    }
+    @media (max-width: 650px) {
+      .container { width: min(100% - 24px, 1180px); }
+      .intro { margin: 18px 0 10px; gap: 5px; }
+      .stats { display: grid; gap: 2px 18px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .stats .stat { padding: 9px 6px; justify-content: space-between; gap: 4px; font-size: 14px; }
+      .panel { padding: 17px; }
+      .filters { grid-template-columns: 1fr 1fr; }
+      .task-actions button { min-height: 42px; }
+      .task-head { flex-direction: column; gap: 11px; }
+      .task-actions { align-self: flex-start; }
+    }
+    @media (max-width: 420px) {
+      .filters, .two-cols { grid-template-columns: 1fr; }
+      .topbar-inner { gap: 8px; }
+      .brand-mark { flex-shrink: 0; }
+      summary { max-width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand"><span class="brand-mark" aria-hidden="true">✓</span>Student Task Manager</div>
+      <a class="top-link" href="/docs" target="_blank" rel="noopener">Документация API</a>
+    </div>
+  </header>
+  <main class="container">
+    <section class="intro">
+      <h1>Учебные задачи</h1>
+      <time id="today"></time>
+    </section>
+    <section class="stats" aria-label="Сводка по задачам">
+      <button class="stat" type="button" aria-pressed="false"><strong id="stat-total">0</strong><span>Всего задач</span></button>
+      <button class="stat" type="button" aria-pressed="false"><strong id="stat-progress">0</strong><span>В работе</span></button>
+      <button class="stat" type="button" aria-pressed="false"><strong id="stat-done">0</strong><span>Выполнено</span></button>
+      <button class="stat" type="button" aria-pressed="false"><strong id="stat-overdue">0</strong><span>Просрочено</span></button>
+    </section>
+    <div class="main-grid">
+      <details class="panel editor" id="editor" aria-labelledby="form-heading" open>
+        <summary id="form-heading">Новая задача</summary>
+        <p class="subtle">Заполните название. Остальные поля необязательны</p>
+        <form id="task-form">
+          <div class="field"><label for="task-title">Название задачи *</label><input id="task-title" name="title" required maxlength="200" placeholder="Например, отчёт по ОПДвП"></div>
+          <div class="field"><label for="task-subject">Дисциплина</label><input id="task-subject" name="subject" maxlength="120" placeholder="Например, физика"></div>
+          <div class="field"><label for="task-description">Описание</label><textarea id="task-description" name="description" maxlength="2000" rows="3" placeholder="Что нужно сделать?"></textarea></div>
+          <div class="field"><label for="task-deadline">Срок сдачи</label><input id="task-deadline" type="date" name="deadline"></div>
+          <div class="two-cols">
+            <div class="field"><label for="task-status">Статус</label><select id="task-status" name="status"><option value="todo">К выполнению</option><option value="in_progress">В работе</option><option value="completed">Выполнено</option></select></div>
+            <div class="field"><label for="task-priority">Приоритет</label><select id="task-priority" name="priority"><option value="low">Низкий</option><option value="medium" selected>Средний</option><option value="high">Высокий</option></select></div>
+          </div>
+          <div class="form-actions">
+            <button class="primary" type="submit" id="save-button">Добавить задачу</button>
+            <button class="secondary" type="button" id="cancel-button" hidden>Отмена</button>
+          </div>
+        </form>
+      </details>
+      <section class="workspace" aria-labelledby="list-heading">
+        <div class="list-head">
+          <h2 id="list-heading">Мои задачи</h2><span class="count" id="results-count"></span>
+        </div>
+        <details class="search" id="search-panel">
+          <summary>Поиск и фильтры</summary>
+          <form id="search-form">
+            <div class="filters">
+              <div class="field"><label for="search-title">Поиск по названию</label><input id="search-title" maxlength="200" name="title" placeholder="Часть названия"></div>
+              <div class="field"><label for="search-subject">Дисциплина</label><input id="search-subject" name="subject" maxlength="120" placeholder="ОПДвП"></div>
+              <div class="field"><label for="search-status">Статус</label><select id="search-status" name="status"><option value="">Все статусы</option><option value="todo">К выполнению</option><option value="in_progress">В работе</option><option value="completed">Выполнено</option></select></div>
+              <div class="field"><label for="search-priority">Приоритет</label><select id="search-priority" name="priority"><option value="">Все</option><option value="low">Низкий</option><option value="medium">Средний</option><option value="high">Высокий</option></select></div>
+            </div>
+            <details id="date-filters"><summary>Фильтры по датам</summary>
+              <div class="two-cols">
+                <div class="field"><label for="search-deadline-from">Срок от</label><input id="search-deadline-from" name="deadline_from" type="date"></div>
+                <div class="field"><label for="search-deadline-to">Срок до</label><input id="search-deadline-to" name="deadline_to" type="date"></div>
+                <div class="field"><label for="search-created">Дата создания (UTC)</label><input id="search-created" name="created_date" type="date"></div>
+                <div class="field"><label for="search-deadline">Точный срок</label><input id="search-deadline" name="deadline" type="date"></div>
+                <div class="field"><label for="search-created-from">Создано от (UTC)</label><input id="search-created-from" name="created_from" type="date"></div>
+                <div class="field"><label for="search-created-to">Создано до (UTC)</label><input id="search-created-to" name="created_to" type="date"></div>
+              </div>
+            </details>
+            <div class="filters-bottom">
+              <div class="field"><label for="sort-order">Сортировка</label><select id="sort-order"><option value="newest">Сначала новые</option><option value="deadline">По ближайшему сроку</option><option value="priority">По приоритету</option></select></div>
+              <div class="field"><label class="checkline" for="search-overdue"><input id="search-overdue" type="checkbox" name="overdue" value="true"> Только просроченные</label></div>
+              <div class="field"><label class="checkline" for="search-upcoming"><input id="search-upcoming" type="checkbox" name="upcoming" value="true"> Ближайшие 7 дней</label></div>
+            </div>
+            <div class="filter-actions">
+              <button class="primary" type="submit">Показать задачи</button>
+              <button class="secondary" type="button" id="clear-button">Сбросить фильтры</button>
+              <button class="secondary" type="button" id="export-button">Скачать CSV</button>
+            </div>
+          </form>
+        </details>
+        <p id="message" role="status" aria-live="polite"></p>
+        <div id="tasks-list" class="task-list" aria-label="Результаты поиска"></div>
+      </section>
+    </div>
+    <section class="panel backup-panel" aria-labelledby="backup-title">
+      <h2 id="backup-title">Резервная копия</h2>
+      <p class="subtle">Сохраните все задачи в JSON-файл, чтобы перенести их на другой компьютер или восстановить позже</p>
+      <div class="backup-actions">
+        <button class="secondary" type="button" id="backup-download">Скачать копию JSON</button>
+        <div class="field">
+          <label for="backup-file">Файл для восстановления</label>
+          <input id="backup-file" type="file" accept=".json,application/json">
+        </div>
+        <button class="danger" type="button" id="backup-restore">Восстановить из файла</button>
+      </div>
+      <p class="backup-note">Восстановление полностью заменит текущий список задач. Перед заменой сохраните свою копию</p>
+      <p id="backup-message" role="status" aria-live="polite"></p>
+    </section>
+  </main>
+  <footer class="footer">Локальное учебное приложение на FastAPI и SQLite</footer>
+  <script>
+    "use strict";
+    const editor = document.getElementById("editor");
+    const compact = window.matchMedia("(max-width: 910px)");
+    editor.open = !compact.matches;
+    const todayLabel = document.getElementById("today");
+    todayLabel.dateTime = localToday();
+    todayLabel.textContent = new Date().toLocaleDateString("ru-RU", {
+      weekday: "long", day: "numeric", month: "long"
+    });
+    const taskForm = document.getElementById("task-form");
+    const searchForm = document.getElementById("search-form");
+    const tasksList = document.getElementById("tasks-list");
+    const message = document.getElementById("message");
+    const saveButton = document.getElementById("save-button");
+    const cancelButton = document.getElementById("cancel-button");
+    const sorting = document.getElementById("sort-order");
+    const overdueCheckbox = document.getElementById("search-overdue");
+    const upcomingCheckbox = document.getElementById("search-upcoming");
+    const statuses = { todo: "К выполнению", in_progress: "В работе", completed: "Выполнено" };
+    const priorities = { low: "Низкий", medium: "Средний", high: "Высокий" };
+    const priorityOrder = { high: 0, medium: 1, low: 2 };
+    let editingId = null;
+    let visibleTasks = [];
+    let loadSequence = 0;
+
+    function localToday() {
+      // Возвращаем сегодняшнюю дату по часовому поясу компьютера
+      const now = new Date();
+      const year = now.getFullYear();
+      const month = String(now.getMonth() + 1).padStart(2, "0");
+      const day = String(now.getDate()).padStart(2, "0");
+      return `${year}-${month}-${day}`;
+    }
+
+    function dateAfterDays(days) {
+      // Получаем локальную дату через заданное число дней
+      const target = new Date();
+      target.setDate(target.getDate() + days);
+      return `${target.getFullYear()}-${String(target.getMonth() + 1).padStart(2, "0")}-${String(target.getDate()).padStart(2, "0")}`;
+    }
+
+    function isUpcoming(task) {
+      // Выделяем невыполненные задачи со сроком в ближайшие семь дней включая сегодня
+      return task.deadline && task.deadline >= localToday() && task.deadline <= dateAfterDays(6) && task.status !== "completed";
+    }
+
+    function isOverdue(task) {
+      // Считаем задачу просроченной, если срок прошёл и она не выполнена
+      return task.deadline && task.deadline < localToday() && task.status !== "completed";
+    }
+
+    function searchParams() {
+      // Собираем только заполненные поля фильтров в параметры URL
+      const params = new URLSearchParams();
+      for (const [key, value] of new FormData(searchForm)) if (value.trim()) params.append(key, value.trim());
+      return params;
+    }
+
+    function showMessage(text, error = false) {
+      // Показываем информационное сообщение или ошибку под формой поиска
+      message.textContent = text;
+      message.classList.toggle("error", error);
+    }
+
+    async function api(url, options = {}) {
+      // Отправляем запрос к FastAPI и превращаем ошибочный ответ в понятное сообщение
+      const response = await fetch(url, options);
+      if (!response.ok) {
+        const error = await response.json().catch(() => ({}));
+        const detail = error.detail;
+        const reason = Array.isArray(detail) ? detail.map(item => item.msg).join("; ") : detail;
+        throw new Error(reason || `Ошибка сервера (${response.status})`);
+      }
+      return response.status === 204 ? null : response.json();
+    }
+
+    function formatDate(date) {
+      // Преобразуем ISO-дату в формат день месяц год для карточки
+      if (!date) return "Без срока";
+      const [year, month, day] = date.slice(0, 10).split("-");
+      return `${day}.${month}.${year}`;
+    }
+
+    function resetEditor() {
+      // Возвращаем форму в режим добавления новой задачи
+      taskForm.reset();
+      editingId = null;
+      document.getElementById("form-heading").textContent = "Новая задача";
+      saveButton.textContent = "Добавить задачу";
+      cancelButton.hidden = true;
+      if (compact.matches) editor.open = false;
+    }
+
+    function editTask(task) {
+      // Заполняем форму выбранной задачей для редактирования
+      titleInput.setCustomValidity("");
+      editor.open = true;
+      editingId = task.id;
+      for (const field of ["title", "subject", "description", "deadline", "status", "priority"]) {
+        taskForm.elements.namedItem(field).value = task[field] ?? "";
+      }
+      document.getElementById("form-heading").textContent = "Редактирование задачи";
+      saveButton.textContent = "Сохранить изменения";
+      cancelButton.hidden = false;
+      editor.scrollIntoView({ block: "nearest" });
+      taskForm.elements.namedItem("title").focus({ preventScroll: true });
+    }
+
+    async function deleteTask(task) {
+      // Запрашиваем подтверждение и удаляем задачу через API
+      if (!window.confirm(`Удалить задачу «${task.title}»?`)) return;
+      try {
+        await api(`/tasks/${task.id}`, { method: "DELETE" });
+        if (editingId === task.id) resetEditor();
+        await loadTasks("Задача удалена");
+      } catch (error) { showMessage(`Не удалось удалить задачу: ${error.message}`, true); }
+    }
+
+    async function toggleCompleted(task, button) {
+      // Быстро переключаем задачу между выполнена и в работе
+      if (saveButton.disabled) return;
+      button.disabled = true;
+      saveButton.disabled = true;
+      const nextStatus = task.status === "completed" ? "in_progress" : "completed";
+      try {
+        await api(`/tasks/${task.id}`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ status: nextStatus })
+        });
+        if (editingId === task.id) taskForm.elements.namedItem("status").value = nextStatus;
+        await loadTasks(nextStatus === "completed" ? "Задача выполнена" : "Задача возвращена в работу");
+      } catch (error) {
+        showMessage(`Не удалось изменить статус: ${error.message}`, true);
+      } finally {
+        button.disabled = false;
+        saveButton.disabled = false;
+      }
+    }
+
+    let appliedFilters = new URLSearchParams();
+
+    async function downloadCsv() {
+      // Выгружаем CSV с учётом выбранных фильтров без перезагрузки страницы
+      const button = document.getElementById("export-button");
+      button.disabled = true;
+      try {
+        const params = appliedFilters;
+        const url = `/tasks/export.csv${params.size ? `?${params}` : ""}`;
+        const response = await fetch(url);
+        if (!response.ok) {
+          const error = await response.json().catch(() => ({}));
+          throw new Error(typeof error.detail === "string" ? error.detail : `Ошибка сервера (${response.status})`);
+        }
+        const objectUrl = URL.createObjectURL(await response.blob());
+        const link = document.createElement("a");
+        link.href = objectUrl;
+        link.download = "student_tasks.csv";
+        document.body.append(link);
+        link.click();
+        link.remove();
+        window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
+        showMessage("CSV-файл подготовлен");
+      } catch (error) { showMessage(`Не удалось выгрузить задачи: ${error.message}`, true); }
+      finally { button.disabled = false; }
+    }
+
+    function showBackupMessage(text, error = false) {
+      // Выводим результат резервного копирования или ошибку под кнопками
+      const element = document.getElementById("backup-message");
+      element.textContent = text;
+      element.classList.toggle("error", error);
+    }
+
+    async function downloadBackup() {
+      // Скачиваем полную резервную копию независимо от фильтров на странице
+      const button = document.getElementById("backup-download");
+      button.disabled = true;
+      try {
+        const response = await fetch("/backup");
+        if (!response.ok) {
+          const error = await response.json().catch(() => ({}));
+          throw new Error(error.detail || `Ошибка сервера (${response.status})`);
+        }
+        const objectUrl = URL.createObjectURL(await response.blob());
+        const link = document.createElement("a");
+        link.href = objectUrl;
+        link.download = "student_tasks_backup.json";
+        document.body.append(link);
+        link.click();
+        link.remove();
+        window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
+        showBackupMessage("Резервная копия сохранена");
+      } catch (error) {
+        showBackupMessage(`Не удалось скачать копию: ${error.message}`, true);
+      } finally { button.disabled = false; }
+    }
+
+    async function restoreBackup() {
+      // Проверяем выбранный файл и запрашиваем подтверждение перед полной заменой задач
+      const button = document.getElementById("backup-restore");
+      const input = document.getElementById("backup-file");
+      const file = input.files[0];
+      if (!file) { showBackupMessage("Сначала выберите JSON-файл", true); return; }
+      if (file.size > 8 * 1024 * 1024) { showBackupMessage("Файл превышает 8 МБ", true); return; }
+      button.disabled = true;
+      try {
+        const raw = await file.text();
+        const backup = JSON.parse(raw);
+        if (!backup || backup.version !== 1 || !Array.isArray(backup.tasks)) {
+          throw new Error("Файл не похож на резервную копию Student Task Manager");
+        }
+        if (!window.confirm(`Заменить ВСЕ текущие задачи данными из файла (${backup.tasks.length} задач)? Отменить это действие нельзя`)) return;
+        const response = await fetch("/backup/restore", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "X-Confirm-Restore": "replace" },
+          body: raw
+        });
+        if (!response.ok) {
+          const error = await response.json().catch(() => ({}));
+          const detail = error.detail;
+          throw new Error(typeof detail === "string" ? detail : `Ошибка сервера (${response.status})`);
+        }
+        const result = await response.json();
+        input.value = "";
+        resetEditor();
+        searchForm.reset();
+        document.getElementById("date-filters").open = false;
+        appliedFilters = new URLSearchParams();
+        await loadTasks();
+        showBackupMessage(`Восстановлено задач: ${result.restored}`);
+      } catch (error) {
+        showBackupMessage(`Не удалось восстановить задачи: ${error.message}`, true);
+      } finally { button.disabled = false; }
+    }
+
+    function sortTasks(tasks) {
+      // Сортируем найденные задачи только для показа в браузере
+      const ordered = [...tasks];
+      if (sorting.value === "deadline") {
+        ordered.sort((a, b) => (a.deadline ?? "9999-12-31").localeCompare(b.deadline ?? "9999-12-31") || b.id - a.id);
+      } else if (sorting.value === "priority") {
+        ordered.sort((a, b) => priorityOrder[a.priority] - priorityOrder[b.priority] || b.id - a.id);
+      } else {
+        ordered.sort((a, b) => b.created_at.localeCompare(a.created_at) || b.id - a.id);
+      }
+      return ordered;
+    }
+
+    function tag(text, className = "") {
+      // Создаём безопасную подпись для статуса срока или приоритета
+      const element = document.createElement("span");
+      element.className = `tag ${className}`.trim();
+      element.textContent = text;
+      return element;
+    }
+
+    function renderTasks(tasks) {
+      // Строим карточки задач через DOM без вставки пользовательского HTML
+      const ordered = sortTasks(tasks);
+      tasksList.replaceChildren();
+      document.getElementById("results-count").textContent = `Найдено: ${ordered.length}`;
+      if (!ordered.length) {
+        const empty = document.createElement("div");
+        empty.className = "empty";
+        const head = document.createElement("strong");
+        head.textContent = "Задачи не найдены";
+        const hint = document.createElement("p");
+        hint.textContent = "Добавьте первую задачу или измените параметры поиска.";
+        empty.append(head, hint);
+        tasksList.append(empty);
+        return;
+      }
+      for (const task of ordered) {
+        const card = document.createElement("article");
+        card.className = "task-card";
+        card.dataset.state = isOverdue(task) ? "overdue" : task.status;
+        const head = document.createElement("div");
+        head.className = "task-head";
+        const heading = document.createElement("h3");
+        heading.textContent = task.title;
+        const actions = document.createElement("div");
+        actions.className = "task-actions";
+        const complete = document.createElement("button");
+        complete.type = "button";
+        complete.className = "secondary";
+        complete.textContent = task.status === "completed" ? "Вернуть в работу" : "Выполнено ✓";
+        complete.setAttribute("aria-label", `Изменить выполнение: ${task.title}`);
+        complete.addEventListener("click", () => toggleCompleted(task, complete));
+        const edit = document.createElement("button");
+        edit.type = "button";
+        edit.className = "secondary";
+        edit.textContent = "Изменить";
+        edit.setAttribute("aria-label", `Изменить задачу: ${task.title}`);
+        edit.addEventListener("click", () => editTask(task));
+        const remove = document.createElement("button");
+        remove.type = "button";
+        remove.className = "danger";
+        remove.textContent = "Удалить";
+        remove.setAttribute("aria-label", `Удалить задачу: ${task.title}`);
+        remove.addEventListener("click", () => deleteTask(task));
+        actions.append(complete, edit, remove);
+        head.append(heading, actions);
+        card.append(head);
+        if (task.description) {
+          const description = document.createElement("p");
+          description.textContent = task.description;
+          card.append(description);
+        }
+        const tags = document.createElement("div");
+        tags.className = "task-tags";
+        if (task.subject) tags.append(tag(`Предмет: ${task.subject}`));
+        tags.append(tag(statuses[task.status], task.status === "completed" ? "done" : task.status === "in_progress" ? "progress" : ""));
+        tags.append(tag(`Приоритет: ${priorities[task.priority]}`, task.priority === "high" ? "high" : ""));
+        tags.append(tag(`Срок: ${formatDate(task.deadline)}`));
+        if (isOverdue(task)) tags.append(tag("Просрочено", "overdue"));
+        else if (isUpcoming(task)) tags.append(tag("Скоро сдавать", "progress"));
+        card.append(tags);
+        const meta = document.createElement("div");
+        meta.className = "task-meta";
+        meta.textContent = `Создано: ${formatDate(task.created_at)} (UTC)`;
+        card.append(meta);
+        tasksList.append(card);
+      }
+    }
+
+    const categories = {
+      "stat-total": {},
+      "stat-progress": { status: "in_progress" },
+      "stat-done": { status: "completed" },
+      "stat-overdue": { overdue: "true" }
+    };
+    for (const [id, filters] of Object.entries(categories)) {
+      document.getElementById(id).parentElement.addEventListener("click", () => {
+        searchForm.reset();
+        document.getElementById("date-filters").open = false;
+        for (const [key, value] of Object.entries(filters)) {
+          const field = searchForm.elements.namedItem(key);
+          if (field.type === "checkbox") field.checked = true;
+          else field.value = value;
+        }
+        loadTasks("", searchParams());
+        document.getElementById("search-panel").open = false;
+      });
+    }
+
+    async function loadTasks(success = "", params = appliedFilters) {
+      // Сохраняем фильтры только после успешной загрузки списка
+      const sequence = ++loadSequence;
+      showMessage("Загрузка задач…");
+      try {
+        // Без фильтров делаем один запрос, с фильтрами отдельно обновляем общую сводку
+        const allPromise = api("/tasks");
+        const filteredPromise = params.size ? api(`/tasks?${params}`) : allPromise;
+        const [all, filtered] = await Promise.all([allPromise, filteredPromise]);
+        if (sequence !== loadSequence) return;
+        document.getElementById("stat-total").textContent = String(all.length);
+        document.getElementById("stat-progress").textContent = String(all.filter(t => t.status === "in_progress").length);
+        document.getElementById("stat-done").textContent = String(all.filter(t => t.status === "completed").length);
+        document.getElementById("stat-overdue").textContent = String(all.filter(isOverdue).length);
+        appliedFilters = params;
+        document.querySelector("#search-panel > summary").textContent =
+          params.size ? `Поиск и фильтры (применено: ${params.size})` : "Поиск и фильтры";
+        for (const [id, filters] of Object.entries(categories)) {
+          const active = params.toString() === new URLSearchParams(filters).toString();
+          document.getElementById(id).parentElement.setAttribute("aria-pressed", String(active));
+        }
+        visibleTasks = filtered;
+        renderTasks(visibleTasks);
+        showMessage(success);
+      } catch (error) {
+        if (sequence === loadSequence) showMessage(`Не удалось загрузить задачи: ${error.message}`, true);
+      }
+    }
+
+    const titleInput = taskForm.elements.namedItem("title");
+    titleInput.addEventListener("input", () => titleInput.setCustomValidity(""));
+    taskForm.addEventListener("reset", () => titleInput.setCustomValidity(""));
+
+    taskForm.addEventListener("submit", async event => {
+      // Создаём или обновляем задачу по текущему режиму формы
+      event.preventDefault();
+      if (saveButton.disabled) return;
+      const form = Object.fromEntries(new FormData(taskForm));
+      const payload = {
+        title: form.title.trim(),
+        subject: form.subject.trim() || null,
+        description: form.description.trim() || null,
+        deadline: form.deadline || null,
+        status: form.status,
+        priority: form.priority
+      };
+      if (!payload.title) {
+        const title = taskForm.elements.namedItem("title");
+        title.setCustomValidity("Введите название задачи");
+        title.reportValidity();
+        return;
+      }
+      const editing = editingId !== null;
+      saveButton.disabled = true;
+      try {
+        const saved = await api(editing ? `/tasks/${editingId}` : "/tasks", {
+          method: editing ? "PATCH" : "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        resetEditor();
+        const result = editing ? "Изменения сохранены" : "Задача добавлена";
+        await loadTasks(result);
+        if (message.textContent === result && !visibleTasks.some(task => task.id === saved.id)) {
+          showMessage(result + ". Чтобы увидеть задачу, сбросьте фильтры");
+        }
+      } catch (error) { showMessage(`Не удалось сохранить задачу: ${error.message}`, true); }
+      finally { saveButton.disabled = false; }
+    });
+
+    searchForm.addEventListener("submit", event => {
+      // Не отправляем HTML-форму обычным способом, а обновляем список через API
+      event.preventDefault();
+      loadTasks("", searchParams());
+    });
+    document.getElementById("clear-button").addEventListener("click", () => {
+      // Сбрасываем фильтры, не затрагивая созданные задачи
+      searchForm.reset();
+      document.getElementById("date-filters").open = false;
+      loadTasks("", searchParams());
+    });
+    // Эти фильтры исключают друг друга, иначе нельзя найти одновременно будущие и просроченные задачи
+    overdueCheckbox.addEventListener("change", () => { if (overdueCheckbox.checked) upcomingCheckbox.checked = false; });
+    upcomingCheckbox.addEventListener("change", () => { if (upcomingCheckbox.checked) overdueCheckbox.checked = false; });
+    sorting.addEventListener("change", () => renderTasks(visibleTasks));
+    document.getElementById("export-button").addEventListener("click", downloadCsv);
+    document.getElementById("backup-download").addEventListener("click", downloadBackup);
+    document.getElementById("backup-restore").addEventListener("click", restoreBackup);
+    cancelButton.addEventListener("click", resetEditor);
+    loadTasks();
+  </script>
+</body>
+</html>
