@@ -1,7 +1,7 @@
 from datetime import datetime, timezone
 
 
-BASE = {"title": "Лаба по ОПДвП", "description": "Работа №3", "deadline": "2026-11-10", "status": "todo", "priority": "high"}
+BASE = {"title": "Лаба по математике", "description": "Работа №3", "deadline": "2026-11-10", "status": "todo", "priority": "high"}
 
 
 def create(client, **overrides):
@@ -53,7 +53,7 @@ def test_full_lifecycle(client):
 
 def test_filters_combined_and_unicode(client):
     """Проверяет совместную фильтрацию и регистронезависимый поиск на русском"""
-    a = create(client, title="ЛАБОРАТОРНАЯ по ОПДвП", deadline="2026-11-10", status="in_progress", priority="high")
+    a = create(client, title="ЛАБОРАТОРНАЯ по МАТЕМАТИКЕ", deadline="2026-11-10", status="in_progress", priority="high")
     create(client, title="Лабораторная по математике", deadline="2026-11-11", status="todo", priority="high")
     create(client, title="Прочитать книгу", deadline="2026-11-10", status="in_progress", priority="low")
 

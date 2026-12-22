@@ -21,9 +21,9 @@ def test_subject_crud_unicode_search_and_clear(client):
     assert found.status_code == 200
     assert [row["id"] for row in found.json()] == [task["id"]]
 
-    changed = client.patch(f"/tasks/{other['id']}", json={"subject": " ОПДвП "})
+    changed = client.patch(f"/tasks/{other['id']}", json={"subject": " Математика "})
     assert changed.status_code == 200
-    assert changed.json()["subject"] == "ОПДвП"
+    assert changed.json()["subject"] == "Математика"
     assert client.patch(f"/tasks/{task['id']}", json={"subject": None}).json()["subject"] is None
     assert client.patch(f"/tasks/{other['id']}", json={"subject": "  "}).json()["subject"] is None
 
